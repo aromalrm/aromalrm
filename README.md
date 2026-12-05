@@ -22,33 +22,36 @@ I build the systems that **find the right accounts, enrich them, trigger outreac
 
 ### Stack
 
-<img src="https://skillicons.dev/icons?i=py,js,nodejs,postgres,aws,azure,git,github,vscode&theme=dark" />
-
-<br/><br/>
-
-<img src="https://img.shields.io/badge/Clay-000000?style=flat-square" />
+<img src="https://img.shields.io/badge/Python-000000?style=flat-square&logo=python&logoColor=white" />
+<img src="https://img.shields.io/badge/SQL-000000?style=flat-square" />
+<img src="https://img.shields.io/badge/PostgreSQL-000000?style=flat-square&logo=postgresql&logoColor=white" />
+<img src="https://img.shields.io/badge/Power_BI-000000?style=flat-square&logo=powerbi&logoColor=white" />
+<img src="https://img.shields.io/badge/AWS-000000?style=flat-square&logo=amazonwebservices&logoColor=white" />
+<img src="https://img.shields.io/badge/Git-000000?style=flat-square&logo=git&logoColor=white" />
+<img src="https://img.shields.io/badge/FastAPI-000000?style=flat-square&logo=fastapi&logoColor=white" />
+<img src="https://img.shields.io/badge/Snowflake-000000?style=flat-square&logo=snowflake&logoColor=white" />
+<img src="https://img.shields.io/badge/dbt-000000?style=flat-square&logo=dbt&logoColor=white" />
+<img src="https://img.shields.io/badge/Airflow-000000?style=flat-square&logo=apacheairflow&logoColor=white" />
+<img src="https://img.shields.io/badge/PySpark-000000?style=flat-square&logo=apachespark&logoColor=white" />
+<img src="https://img.shields.io/badge/Kafka-000000?style=flat-square&logo=apachekafka&logoColor=white" />
+<img src="https://img.shields.io/badge/OpenAI-000000?style=flat-square&logo=openai&logoColor=white" />
+<img src="https://img.shields.io/badge/Claude-000000?style=flat-square&logo=anthropic&logoColor=white" />
+<img src="https://img.shields.io/badge/Docker-000000?style=flat-square&logo=docker&logoColor=white" />
+<img src="https://img.shields.io/badge/GitHub-000000?style=flat-square&logo=github&logoColor=white" />
+<img src="https://img.shields.io/badge/Figma-000000?style=flat-square&logo=figma&logoColor=white" />
 <img src="https://img.shields.io/badge/HubSpot-000000?style=flat-square&logo=hubspot&logoColor=white" />
+<img src="https://img.shields.io/badge/Clay-000000?style=flat-square" />
+<img src="https://img.shields.io/badge/Zapier-000000?style=flat-square&logo=zapier&logoColor=white" />
+<img src="https://img.shields.io/badge/JavaScript-000000?style=flat-square&logo=javascript&logoColor=white" />
+<img src="https://img.shields.io/badge/Node.js-000000?style=flat-square&logo=nodedotjs&logoColor=white" />
+<img src="https://img.shields.io/badge/Azure-000000?style=flat-square&logo=microsoftazure&logoColor=white" />
+<img src="https://img.shields.io/badge/BigQuery-000000?style=flat-square&logo=googlebigquery&logoColor=white" />
+<img src="https://img.shields.io/badge/Tableau-000000?style=flat-square&logo=tableau&logoColor=white" />
 <img src="https://img.shields.io/badge/Salesforce-000000?style=flat-square&logo=salesforce&logoColor=white" />
 <img src="https://img.shields.io/badge/Apollo.io-000000?style=flat-square" />
 <img src="https://img.shields.io/badge/n8n-000000?style=flat-square&logo=n8n&logoColor=white" />
-<img src="https://img.shields.io/badge/Zapier-000000?style=flat-square&logo=zapier&logoColor=white" />
-<br/>
-<img src="https://img.shields.io/badge/Claude_API-000000?style=flat-square&logo=anthropic&logoColor=white" />
 <img src="https://img.shields.io/badge/Deepgram-000000?style=flat-square" />
 <img src="https://img.shields.io/badge/ElevenLabs-000000?style=flat-square&logo=elevenlabs&logoColor=white" />
-<img src="https://img.shields.io/badge/SQL-000000?style=flat-square" />
-<img src="https://img.shields.io/badge/Snowflake-000000?style=flat-square&logo=snowflake&logoColor=white" />
-<img src="https://img.shields.io/badge/BigQuery-000000?style=flat-square&logo=googlebigquery&logoColor=white" />
-<br/>
-<img src="https://img.shields.io/badge/dbt-000000?style=flat-square&logo=dbt&logoColor=white" />
-<img src="https://img.shields.io/badge/Airflow-000000?style=flat-square&logo=apacheairflow&logoColor=white" />
-<img src="https://img.shields.io/badge/Power_BI-000000?style=flat-square&logo=powerbi&logoColor=white" />
-<img src="https://img.shields.io/badge/Tableau-000000?style=flat-square&logo=tableau&logoColor=white" />
-
-<br/><br/>
-
-<img height="150" src="https://github-readme-stats.vercel.app/api?username=aromalrm&show_icons=true&hide_rank=true&bg_color=000000&title_color=ffffff&icon_color=ffffff&text_color=cccccc&border_color=1a1a1a" />
-<img height="150" src="https://github-readme-stats.vercel.app/api/top-langs/?username=aromalrm&layout=compact&bg_color=000000&title_color=ffffff&text_color=cccccc&border_color=1a1a1a" />
 
 </div>
 
