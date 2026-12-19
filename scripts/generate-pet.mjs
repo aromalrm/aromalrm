@@ -70,10 +70,10 @@ const BOXER_Y = SCENE.y + SCENE.h - SPRITE_H + 6; // feet sit just past the scen
 const EYES = [[15.5, 25], [28.5, 25]];
 
 const C = {
-  card: "#0a182f", border: "#1f2e46", scene: "#183885", sceneEdge: "#25469b", dot: "#2a4a9c",
-  cloud: "#2d4fa8", label: "#6b9bff", value: "#e6edf3", muted: "#8b9bb8",
-  bubble: "#ffffff", bubbleFaded: "#e4e8f1", ink: "#0b1a3a", name: "#2563eb",
-  commit: "#f97316", love: "#6b9bff", loveOff: "#1f2e46", glasses: "#0b1a3a",
+  card: "#000000", border: "#262626", scene: "#0d0d0d", sceneEdge: "#f97316", dot: "#262626",
+  cloud: "#2b2b2b", label: "#f97316", value: "#ffffff", muted: "#a3a3a3",
+  bubble: "#ffffff", bubbleFaded: "#e5e5e5", ink: "#0a0a0a", name: "#ea580c",
+  commit: "#f97316", love: "#f97316", loveOff: "#333333", glasses: "#0a0a0a",
 };
 
 const pct = (f) => `${(f * 100).toFixed(2)}%`;
@@ -214,7 +214,7 @@ ${loveCss}
     (awake ? `<text class="plus plus1" x="${commitX + 22}" y="${BOXER_Y + 20}">+1</text>` : "");
 
   const bubble = awake
-    ? `<g class="bubble"><path class="bfill" d="M${bx} ${by}h${bw}v${bh}h${-bw}v${-bh * 0.3}l-12 6l12 -16z" fill="${C.bubble}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="miter"/>${typed}</g>`
+    ? `<g class="bubble"><path class="bfill" d="M${bx} ${by}h${bw}v${bh}h${-bw}v${-bh * 0.3}l-12 6l12 -16z" fill="${C.bubble}" stroke="${C.sceneEdge}" stroke-width="3" stroke-linejoin="miter"/>${typed}</g>`
     : "";
 
   const row = (y, label, value) => `<text x="532" y="${y}" class="lbl">${label}</text>` + (value ? `<text x="644" y="${y}" class="val">${value}</text>` : "");
