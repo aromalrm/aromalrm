@@ -1,5 +1,5 @@
-// Draws the animated profile banner: a pixel boxing cat that pops up, says hi,
-// puts on its headband, then knocks out the last 7 days of contributions.
+// Draws the animated profile banner: a pixel boxer that pops up, says hi,
+// gets hyped, then knocks out the last 7 days of contributions.
 //
 //   GITHUB_TOKEN=... node scripts/generate-pet.mjs
 //
@@ -7,7 +7,7 @@
 // API call fails) it draws the scene without numbers instead of making any up.
 // Zero dependencies; needs Node 18+.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LOGIN = process.env.GH_LOGIN || "aromalrm";
 const OUT_DIR = new URL("../pet/", import.meta.url);
@@ -50,81 +50,32 @@ function summarise(days) {
 // ─── art ─────────────────────────────────────────────────────────────────────
 
 const W = 830;
-const H = 300;
-const PX = 7; // size of one sprite pixel
-const CAT_X = 150;
-const CAT_Y = 72;
+const H = 320;
+const PX = 3; // size of one sprite pixel
 
-// k outline · w fur · s darker stripe · p pink · e eye shine · r glove · g glove shine · h headband
-const IDLE = [
-  "...kk........kk.......",
-  "..kpwk......kwpk......",
-  "..kppwkkkkkkwppk......",
-  "..kwwwwssswwwwwk......",
-  ".kwwwwwwwwwwwwwwk.....",
-  ".kwwkkwwwwwwkkwwk.....",
-  ".kwwkewwwwwwkewwk.....",
-  ".kwwwwwwppwwwwwwk.....",
-  "..kwwwwkwwkwwwwk......",
-  "...kkwwwwwwwwkk.......",
-  "....kwwwwwwwwk.krrk...",
-  "...kwswwwwwwswkrgrrk..",
-  "...kwwwwwwwwwwkrrrrk..",
-  "...kwswwwwwwswwkrrk...",
-  "...kwwwwwwwwwwwk......",
-  "...kwwwwwwwwwwwk......",
-  "....kwwkkkkkwwk.......",
-  "....kwwk...kwwk.......",
-  "....kkkk...kkkk.......",
-];
-
-const PUNCH = [
-  "...kk........kk..........",
-  "..kpwk......kwpk.........",
-  "..kppwkkkkkkwppk.........",
-  "..kwwwwssswwwwwk.........",
-  ".kwwwwwwwwwwwwwwk........",
-  ".kwwkkwwwwwwkkwwk........",
-  ".kwwkewwwwwwkewwk........",
-  ".kwwwwwwppwwwwwwk........",
-  "..kwwwwkwwkwwwwk.........",
-  "...kkwwwwwwwwkk...krrrk..",
-  "....kwwwwwwwwkkkkkrgrrrk.",
-  "...kwswwwwwwwwwwwkrrrrrk.",
-  "...kwwwwwwwwwkkkkkrrrrrk.",
-  "...kwswwwwwwswk...krrrk..",
-  "...kwwwwwwwwwwwk.........",
-  "...kwwwwwwwwwwwk.........",
-  "....kwwkkkkkwwk..........",
-  "....kwwk...kwwk..........",
-  "....kkkk...kkkk..........",
-];
-
-const HEADBAND = [
-  "......................",
-  "......................",
-  "......................",
-  "..khhhhhhhhhhhhk......",
-  ".khhhhhhhhhhhhhhkhh...",
-  "..................hh..",
-];
+// The boxer comes from assets/boxer.png via scripts/pixelate.py: each row is a
+// list of palette keys, "." for transparent.
+const SPRITE = JSON.parse(readFileSync(new URL("./sprite.json", import.meta.url), "utf8"));
+const SW = SPRITE.rows[0].length * PX;
+const SH = SPRITE.rows.length * PX;
+const FLOOR_Y = 236;
+const CAT_X = 140;
+const CAT_Y = FLOOR_Y - SH;
 
 const THEMES = {
   light: {
     bg: "#ffffff", ink: "#1f2328", muted: "#59636e", rope: "#d1d9e0", ropeHi: "#cf222e",
     floor: "#eff2f5", bubble: "#ffffff", bubbleInk: "#1f2328",
-    k: "#1f2328", w: "#f6f8fa", s: "#c9d1d9", p: "#ff8fa3", e: "#ffffff", r: "#cf222e", g: "#ff8182", h: "#cf222e",
     levels: ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
   },
   dark: {
     bg: "#0d1117", ink: "#e6edf3", muted: "#9198a1", rope: "#30363d", ropeHi: "#f85149",
     floor: "#161b22", bubble: "#161b22", bubbleInk: "#e6edf3",
-    k: "#010409", w: "#e6edf3", s: "#9198a1", p: "#ff8fa3", e: "#ffffff", r: "#da3633", g: "#ff7b72", h: "#da3633",
     levels: ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
   },
 };
 
-function sprite(rows, t) {
+function sprite(rows, palette) {
   let out = "";
   rows.forEach((row, y) => {
     // merge runs of the same colour into one rect to keep the file small
@@ -133,7 +84,7 @@ function sprite(rows, t) {
       const c = row[x];
       let n = 1;
       while (row[x + n] === c) n++;
-      if (c !== ".") out += `<rect x="${x * PX}" y="${y * PX}" width="${n * PX}" height="${PX}" fill="${t[c]}"/>`;
+      if (c !== ".") out += `<rect x="${x * PX}" y="${y * PX}" width="${n * PX}" height="${PX}" fill="${palette[c]}"/>`;
       x += n;
     }
   });
@@ -153,12 +104,13 @@ function bubble(x, y, text, t, cls) {
 // ─── scene ───────────────────────────────────────────────────────────────────
 
 const LOOP = 14; // seconds
+const JAB = 16; // how far the boxer lunges on a jab
 const PUNCH_START = 0.44;
 const PUNCH_END = 0.8;
 
 function render(theme, stats) {
   const t = THEMES[theme];
-  const floorY = CAT_Y + IDLE.length * PX;
+  const floorY = FLOOR_Y;
   const colX0 = 420;
   const colGap = 52;
   const block = 22;
@@ -190,8 +142,8 @@ function render(theme, stats) {
       `.c${i}{animation:k${i} ${LOOP}s linear infinite}`;
   });
 
-  // the cat steps up to each column just before it lands the punch, then walks back
-  const reach = CAT_X + PUNCH[10].length * PX - 6;
+  // the boxer steps up to each column just before it lands the punch, then walks back
+  const reach = CAT_X + SW + JAB - 4;
   let walk = `@keyframes walk{0%,${pct(PUNCH_START)}{transform:translateX(0)}`;
   cols.forEach((_, i) => {
     const hit = PUNCH_START + 0.03 + i * ((PUNCH_END - PUNCH_START - 0.05) / 7);
@@ -214,7 +166,7 @@ function render(theme, stats) {
     ? `knocked out ${total} this week · ${stats.streak} day streak`
     : "knocking out this week's contributions";
 
-  const title = `a pixel boxing cat pops up, says hi, i'm aromal, puts on its headband for gtm engineer, then ${label}`;
+  const title = `a pixel boxer pops up, says hi, i'm aromal, gets hyped for gtm engineer, then ${label}`;
 
   const css = `
 .t{font:600 16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -228,10 +180,10 @@ function render(theme, stats) {
 @keyframes idle{0%{opacity:1}${pct(PUNCH_START)}{opacity:0}${pct(PUNCH_END)}{opacity:1}}
 .fight{opacity:0;animation:fight ${LOOP}s steps(1) infinite}
 @keyframes fight{0%{opacity:0}${pct(PUNCH_START)}{opacity:1}${pct(PUNCH_END)}{opacity:0}}
-.ja{animation:ja .5s steps(1) infinite}.jb{animation:jb .5s steps(1) infinite}
-@keyframes ja{0%{opacity:1}50%{opacity:0}}@keyframes jb{0%{opacity:0}50%{opacity:1}}
-.band{opacity:0;animation:band ${LOOP}s ease-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes band{0%,34%{opacity:0;transform:translateY(-60px)}38%{opacity:1;transform:translateY(0)}90%{opacity:1}96%,100%{opacity:0}}
+.jab{animation:jab .5s ease-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes jab{0%,40%{transform:translateX(0) rotate(0)}55%{transform:translateX(${JAB}px) rotate(5deg)}80%,100%{transform:translateX(0) rotate(0)}}
+.hype{animation:hype ${LOOP}s ease-out infinite}
+@keyframes hype{0%,35%{transform:translateY(0)}37%{transform:translateY(-18px)}39%{transform:translateY(0)}41%{transform:translateY(-10px)}43%,100%{transform:translateY(0)}}
 .b1,.b2,.b3{opacity:0}
 .b1{animation:b1 ${LOOP}s steps(1) infinite}@keyframes b1{0%{opacity:0}15%{opacity:1}33%{opacity:0}}
 .b2{animation:b2 ${LOOP}s steps(1) infinite}@keyframes b2{0%{opacity:0}36%{opacity:1}${pct(PUNCH_START + 0.06)}{opacity:0}}
@@ -239,7 +191,7 @@ function render(theme, stats) {
 ${walk}
 ${knock.join("\n")}
 ${pows.map((p) => p.css).join("\n")}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.cat,.walk,.col{transform:none}.idle,.b1{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.cat,.walk,.col{transform:none}.idle,.b1{opacity:1}.fight{opacity:0}}
 `;
 
   // ring: floor + three ropes behind everything
@@ -249,14 +201,13 @@ ${pows.map((p) => p.css).join("\n")}
     `<rect x="52" y="${floorY - 150}" width="10" height="150" rx="3" fill="${t.rope}"/>` +
     `<rect x="${W - 62}" y="${floorY - 150}" width="10" height="150" rx="3" fill="${t.rope}"/>`;
 
+  const body = sprite(SPRITE.rows, SPRITE.palette);
   const catGroup =
     `<g class="cat" shape-rendering="crispEdges"><g class="walk"><g transform="translate(${CAT_X} ${CAT_Y})"><g class="breathe">` +
-    `<g class="idle">${sprite(IDLE, t)}</g>` +
-    `<g class="fight"><g class="ja">${sprite(IDLE, t)}</g><g class="jb">${sprite(PUNCH, t)}</g></g>` +
-    `<g class="band">${sprite(HEADBAND, t)}</g>` +
+    `<g class="hype"><g class="idle">${body}</g><g class="fight"><g class="jab">${body}</g></g></g>` +
     `</g></g></g></g>`;
 
-  // clip so the cat can hide below the ring floor between loops
+  // clip so the boxer can hide below the ring floor between loops
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">` +
     `<title>${esc(title)}</title><style>${css}</style>` +
     `<defs><clipPath id="stage"><rect x="0" y="0" width="${W}" height="${floorY}"/></clipPath></defs>` +
@@ -264,9 +215,9 @@ ${pows.map((p) => p.css).join("\n")}
     ring +
     `<g clip-path="url(#stage)">${catGroup}${cols.join("")}</g>` +
     pows.map((p) => p.svg).join("") +
-    bubble(CAT_X + 70, CAT_Y - 58, "hi, i'm aromal", t, "b1") +
-    bubble(CAT_X + 70, CAT_Y - 58, "gtm engineer mode: on", t, "b2") +
-    bubble(CAT_X + 70, CAT_Y - 58, "ship. measure. repeat.", t, "b3") +
+    bubble(CAT_X + SW - 18, CAT_Y - 58, "hi, i'm aromal", t, "b1") +
+    bubble(CAT_X + SW - 18, CAT_Y - 58, "gtm engineer mode: on", t, "b2") +
+    bubble(CAT_X + SW - 18, CAT_Y - 58, "ship. measure. repeat.", t, "b3") +
     `<text x="${W / 2}" y="${floorY + 46}" text-anchor="middle" class="stat" fill="${t.muted}">${esc(label)}</text>` +
     `</svg>`;
 }

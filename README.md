@@ -1,7 +1,7 @@
 <a href="https://aromalrm.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aromalrm/aromalrm/main/pet/pet-dark.svg">
-    <img alt="a pixel boxing cat pops up, says hi, i'm aromal, puts on its headband for gtm engineer, then knocks out this week's contributions" src="https://raw.githubusercontent.com/aromalrm/aromalrm/main/pet/pet-light.svg" width="830">
+    <img alt="a pixel boxer pops up, says hi, i'm aromal, then knocks out this week's contributions" src="https://raw.githubusercontent.com/aromalrm/aromalrm/main/pet/pet-light.svg" width="830">
   </picture>
 </a>
 
