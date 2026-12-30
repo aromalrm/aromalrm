@@ -5,9 +5,6 @@
   </picture>
 </a>
 
-> i build ai workflows, voice agents and data pipelines that turn data into revenue.
-> on the side, i ship small, weird things where ai meets data.
-
 ### `>_` shipped lately
 
 | project | what it does |
@@ -36,5 +33,3 @@
 [![x](https://img.shields.io/badge/@AromalRm7-000000?style=flat-square&logo=x&logoColor=f97316)](https://x.com/AromalRm7)
 [![linkedin](https://img.shields.io/badge/linkedin-000000?style=flat-square)](https://linkedin.com/in/aromal-ramesh)
 [![site](https://img.shields.io/badge/aromalrm.com-f97316?style=flat-square&labelColor=000000)](https://aromalrm.com)
-
-<sub>open to remote, freelance and full-time · replies within 24 hours</sub>
