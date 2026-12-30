@@ -1,6 +1,6 @@
 // Draws the animated profile banner: a tiny pixel captain naps until a commit
-// drops in, rises up, eats it, says hi with the job title, and a stats panel
-// shows what it was fed this week.
+// drops in, wakes up, eats it, says hi, puts on its shades for the job title,
+// and a stats panel shows what it was fed this week.
 //
 //   GITHUB_TOKEN=... node scripts/generate-pet.mjs
 //
@@ -64,14 +64,16 @@ const SCENE = { x: 28, y: 54, w: 472, h: 252 };
 const PX = 3; // one sprite pixel on screen
 const SPRITE_W = SPRITE.readUInt32BE(16) * PX;
 const SPRITE_H = SPRITE.readUInt32BE(20) * PX;
-const CAPTAIN_X = SCENE.x + 16; // the bust is wide, so it sits left to leave the bubble room
-const CAPTAIN_Y = SCENE.y + SCENE.h - SPRITE_H + 2; // the cut-off bust meets the scene's bottom edge
+const CAPTAIN_X = SCENE.x + 44;
+const CAPTAIN_Y = SCENE.y + SCENE.h - SPRITE_H + 6; // feet sit just past the scene's bottom edge
+// eye centres in sprite pixels, as scripts/draw-captain.py draws them
+const EYES = [[15.5, 25], [29.5, 25]];
 
 const C = {
   card: "#000000", border: "#262626", scene: "#0d0d0d", sceneEdge: "#f97316", dot: "#262626",
   cloud: "#2b2b2b", label: "#f97316", value: "#ffffff", muted: "#a3a3a3",
   bubble: "#ffffff", bubbleFaded: "#e5e5e5", ink: "#0a0a0a", name: "#ea580c",
-  commit: "#f97316", love: "#f97316", loveOff: "#333333",
+  commit: "#f97316", love: "#f97316", loveOff: "#333333", glasses: "#0a0a0a", lens: "#1c1410",
 };
 
 const pct = (f) => `${(f * 100).toFixed(2)}%`;
@@ -81,10 +83,10 @@ const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
 // timeline, as fractions of the loop
 const T = {
   drop: 0.08, // commit starts falling
-  wake: 0.16, // captain rises up and eats it
+  wake: 0.16, // captain pops up and eats it
   hi: 0.22, // bubble opens, line 1 starts typing
   lineStep: 0.12, // each further line starts this much later
-  line2: 0.34, // line 2 starts typing
+  glasses: 0.34, // shades go on as line 2 starts
   fade: 0.86, // bubble dims
   sleep: 0.93, // captain sinks back to sleep
 };
@@ -94,6 +96,22 @@ function pixelCloud(x, y) {
   return r(8, 0, 12, 4) + r(4, 4, 24, 4) + r(0, 8, 40, 5);
 }
 
+function glasses() {
+  // dark shades: two square frames with tinted lenses and a bridge, on the sprite's pixel grid
+  const [[lx, ly], [rx]] = EYES;
+  const fw = 9, fh = 7, t = 1.4;
+  const frame = (cx) => {
+    const x = (cx - fw / 2) * PX, y = (ly - fh / 2) * PX, w = fw * PX, h = fh * PX, s = t * PX;
+    return `<path fill="${C.glasses}" fill-rule="evenodd" d="M${x} ${y}h${w}v${h}h${-w}z M${x + s} ${y + s}v${h - 2 * s}h${w - 2 * s}v${-(h - 2 * s)}z"/>` +
+      `<rect x="${x + s}" y="${y + s}" width="${w - 2 * s}" height="${h - 2 * s}" fill="${C.lens}" opacity=".94"/>` +
+      `<rect x="${x + s + PX}" y="${y + s + PX * 0.6}" width="${PX * 1.4}" height="${PX}" fill="#ffffff" opacity=".55"/>`;
+  };
+  const bridgeX = (lx + fw / 2) * PX, bridgeW = (rx - lx - fw) * PX;
+  return frame(lx) + frame(rx) +
+    `<rect x="${bridgeX}" y="${(ly - 1.5) * PX}" width="${bridgeW}" height="${1.4 * PX}" fill="${C.glasses}"/>` +
+    `<rect x="${(lx - fw / 2 - 2.5) * PX}" y="${(ly - fh / 2 + 0.6) * PX}" width="${2.5 * PX}" height="${1.2 * PX}" fill="${C.glasses}"/>` +
+    `<rect x="${(rx + fw / 2) * PX}" y="${(ly - fh / 2 + 0.6) * PX}" width="${2.5 * PX}" height="${1.2 * PX}" fill="${C.glasses}"/>`;
+}
 
 function render(stats) {
   const awake = !stats || stats.week > 0; // no commits this week: it just naps
@@ -120,7 +138,7 @@ function render(stats) {
   });
 
   // ── love meter: the last three boxes light up as the captain wakes and talks ──
-  const beats = [T.wake, T.hi + 0.02, T.line2];
+  const beats = [T.wake, T.hi + 0.02, T.glasses];
   let loveBoxes = "";
   let loveCss = "";
   for (let i = 0; i < 10; i++) {
@@ -160,6 +178,8 @@ function render(stats) {
 @keyframes bubble{0%{opacity:0}${pct(T.hi)}{opacity:1}${pct(T.sleep)}{opacity:0}}
 .bfill{animation:bfill ${LOOP}s infinite}
 @keyframes bfill{0%,${pct(T.fade)}{fill:${C.bubble}}${pct(T.fade + 0.02)},100%{fill:${C.bubbleFaded}}}
+.specs{opacity:0;animation:specs ${LOOP}s infinite}
+@keyframes specs{0%,${pct(T.glasses)}{opacity:0;transform:translateY(-${10 * PX}px)}${pct(T.glasses + 0.025)},${pct(T.sleep)}{opacity:1;transform:translateY(0)}${pct(T.sleep + 0.01)},100%{opacity:0}}
 .m1{animation:m1 ${LOOP}s steps(1) infinite}.m2{opacity:0;animation:m2 ${LOOP}s steps(1) infinite}
 @keyframes m1{0%{opacity:1}${pct(T.wake)}{opacity:0}${pct(T.sleep + 0.05)}{opacity:1}}
 @keyframes m2{0%{opacity:0}${pct(T.wake)}{opacity:1}${pct(T.sleep + 0.05)}{opacity:0}}
@@ -167,7 +187,7 @@ function render(stats) {
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(14px)}}
 ${typeCss}
 ${loveCss}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.captain{transform:none}.bubble,.m2{opacity:1}.m1,.zwrap,.commit{opacity:0}[id^=tc] rect{width:400px}[class^=lv]{fill:${C.love}}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.captain{transform:none}.bubble,.specs,.m2{opacity:1}.m1,.zwrap,.commit{opacity:0}[id^=tc] rect{width:400px}[class^=lv]{fill:${C.love}}}
 `;
 
   // dotted grid inside the scene
@@ -176,6 +196,7 @@ ${loveCss}
   const captainInner =
     `<g class="bob"><g transform="translate(${CAPTAIN_X} ${CAPTAIN_Y})">` +
     `<image width="${SPRITE_W}" height="${SPRITE_H}" href="${spriteHref}" xlink:href="${spriteHref}" style="image-rendering:pixelated;image-rendering:crisp-edges" preserveAspectRatio="none"/>` +
+    `<g class="specs" shape-rendering="crispEdges">${glasses()}</g>` +
     `</g></g>`;
   const captain = awake
     ? `<g class="captain">${captainInner}</g>`
@@ -214,7 +235,7 @@ ${loveCss}
   const label = stats
     ? `it ate ${stats.week} contributions this week and is on a ${stats.streak} day streak`
     : "it eats my commits";
-  const title = `a tiny pixel captain in a bicorne and shades rises up when a commit drops in and says hi, i'm aromal, gtm engineer in bengaluru. ${label}`;
+  const title = `a tiny pixel captain in a bicorne pops up when a commit drops in and says hi, i'm aromal, then puts on its shades for gtm engineer in bengaluru. ${label}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">` +
     `<title>${esc(title)}</title><style>${css}</style>` +
