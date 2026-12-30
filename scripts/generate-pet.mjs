@@ -220,7 +220,7 @@ ${loveCss}
 
   const row = (y, label, value) => `<text x="532" y="${y}" class="lbl">${label}</text>` + (value ? `<text x="644" y="${y}" class="val">${value}</text>` : "");
   const panel =
-    `<text x="28" y="38" class="lbl">TINY CAPTAIN</text>` +
+    `<text x="28" y="38" class="lbl">YOUR CAPTAIN</text>` +
     `<text x="532" y="92" class="lbl">MOOD</text>` +
     (awake
       ? `<text x="644" y="92" class="val m1">sleepy</text><text x="644" y="92" class="val m2">happy</text>`
