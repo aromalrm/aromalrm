@@ -1,5 +1,5 @@
-// Draws the animated profile banner: a tiny pixel boxer naps until a commit
-// drops in, wakes up, eats it, says hi, puts on its glasses for the job title,
+// Draws the animated profile banner: a tiny pixel captain naps until a commit
+// drops in, wakes up, eats it, says hi, puts on its shades for the job title,
 // and a stats panel shows what it was fed this week.
 //
 //   GITHUB_TOKEN=... node scripts/generate-pet.mjs
@@ -12,7 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LOGIN = process.env.GH_LOGIN || "aromalrm";
 const OUT_DIR = new URL("../pet/", import.meta.url);
-const SPRITE = readFileSync(new URL("../assets/boxer-sprite.png", import.meta.url));
+const SPRITE = readFileSync(new URL("../assets/captain-sprite.png", import.meta.url));
 
 // what the speech bubble types out, one line at a time; [text, highlighted?]
 const LINES = [
@@ -64,16 +64,16 @@ const SCENE = { x: 28, y: 54, w: 472, h: 252 };
 const PX = 3; // one sprite pixel on screen
 const SPRITE_W = SPRITE.readUInt32BE(16) * PX;
 const SPRITE_H = SPRITE.readUInt32BE(20) * PX;
-const BOXER_X = SCENE.x + 44;
-const BOXER_Y = SCENE.y + SCENE.h - SPRITE_H + 6; // feet sit just past the scene's bottom edge
-// eye centres in sprite pixels, measured on assets/boxer-sprite.png
-const EYES = [[15.5, 25], [28.5, 25]];
+const CAPTAIN_X = SCENE.x + 44;
+const CAPTAIN_Y = SCENE.y + SCENE.h - SPRITE_H + 6; // feet sit just past the scene's bottom edge
+// eye centres in sprite pixels, as scripts/draw-captain.py draws them
+const EYES = [[15.5, 25], [29.5, 25]];
 
 const C = {
   card: "#000000", border: "#262626", scene: "#0d0d0d", sceneEdge: "#f97316", dot: "#262626",
   cloud: "#2b2b2b", label: "#f97316", value: "#ffffff", muted: "#a3a3a3",
   bubble: "#ffffff", bubbleFaded: "#e5e5e5", ink: "#0a0a0a", name: "#ea580c",
-  commit: "#f97316", love: "#f97316", loveOff: "#333333", glasses: "#0a0a0a",
+  commit: "#f97316", love: "#f97316", loveOff: "#333333", glasses: "#0a0a0a", lens: "#1c1410",
 };
 
 const pct = (f) => `${(f * 100).toFixed(2)}%`;
@@ -83,12 +83,12 @@ const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
 // timeline, as fractions of the loop
 const T = {
   drop: 0.08, // commit starts falling
-  wake: 0.16, // boxer pops up and eats it
+  wake: 0.16, // captain pops up and eats it
   hi: 0.22, // bubble opens, line 1 starts typing
   lineStep: 0.12, // each further line starts this much later
-  glasses: 0.34, // glasses go on as line 2 starts
+  glasses: 0.34, // shades go on as line 2 starts
   fade: 0.86, // bubble dims
-  sleep: 0.93, // boxer sinks back to sleep
+  sleep: 0.93, // captain sinks back to sleep
 };
 
 function pixelCloud(x, y) {
@@ -97,13 +97,14 @@ function pixelCloud(x, y) {
 }
 
 function glasses() {
-  // two square frames and a bridge, drawn on the sprite's pixel grid
+  // dark shades: two square frames with tinted lenses and a bridge, on the sprite's pixel grid
   const [[lx, ly], [rx]] = EYES;
   const fw = 9, fh = 7, t = 1.4;
   const frame = (cx) => {
     const x = (cx - fw / 2) * PX, y = (ly - fh / 2) * PX, w = fw * PX, h = fh * PX, s = t * PX;
     return `<path fill="${C.glasses}" fill-rule="evenodd" d="M${x} ${y}h${w}v${h}h${-w}z M${x + s} ${y + s}v${h - 2 * s}h${w - 2 * s}v${-(h - 2 * s)}z"/>` +
-      `<rect x="${x + s}" y="${y + s}" width="${w - 2 * s}" height="${h - 2 * s}" fill="#ffffff" opacity=".18"/>`;
+      `<rect x="${x + s}" y="${y + s}" width="${w - 2 * s}" height="${h - 2 * s}" fill="${C.lens}" opacity=".94"/>` +
+      `<rect x="${x + s + PX}" y="${y + s + PX * 0.6}" width="${PX * 1.4}" height="${PX}" fill="#ffffff" opacity=".55"/>`;
   };
   const bridgeX = (lx + fw / 2) * PX, bridgeW = (rx - lx - fw) * PX;
   return frame(lx) + frame(rx) +
@@ -118,7 +119,7 @@ function render(stats) {
   const fmt = (n, unit) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 
   // ── speech bubble with typed lines ──
-  const bx = BOXER_X + SPRITE_W + 26, by = SCENE.y + 22, bw = SCENE.x + SCENE.w - 12 - bx, bh = 116;
+  const bx = CAPTAIN_X + SPRITE_W + 26, by = SCENE.y + 22, bw = SCENE.x + SCENE.w - 12 - bx, bh = 116;
   const lineY = (i) => by + 34 + i * 33;
   const charW = 12.2;
   let typed = "";
@@ -136,7 +137,7 @@ function render(stats) {
       `<text x="${bx + 16}" y="${lineY(i)}" class="say" clip-path="url(#tc${i})" xml:space="preserve">${tspans}</text>`;
   });
 
-  // ── love meter: the last three boxes light up as the boxer wakes and talks ──
+  // ── love meter: the last three boxes light up as the captain wakes and talks ──
   const beats = [T.wake, T.hi + 0.02, T.glasses];
   let loveBoxes = "";
   let loveCss = "";
@@ -153,7 +154,7 @@ function render(stats) {
   }
 
   const sunk = SPRITE_H - 26; // how far it sinks so only the top of its head peeks out
-  const commitFall = BOXER_Y + 12 - (SCENE.y + 30);
+  const commitFall = CAPTAIN_Y + 12 - (SCENE.y + 30);
   const css = `
 .lbl{font:700 10px ${MONO};letter-spacing:1.6px;fill:${C.label}}
 .val{font:500 13px ${MONO};fill:${C.value}}
@@ -161,7 +162,7 @@ function render(stats) {
 .say{font:700 20px ${MONO}}
 .z{font:700 14px ${MONO};fill:${C.value}}
 .plus{font:700 13px ${MONO};fill:${C.value}}
-.boxer{animation:pop ${LOOP}s infinite}
+.captain{animation:pop ${LOOP}s infinite}
 @keyframes pop{0%,${pct(T.wake)}{transform:translateY(${sunk}px);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}${pct(T.wake + 0.03)},${pct(T.sleep)}{transform:translateY(0);animation-timing-function:ease-in}${pct(T.sleep + 0.05)},100%{transform:translateY(${sunk}px)}}
 .bob{animation:bob 1.4s steps(1) infinite}
 @keyframes bob{0%{transform:translateY(0)}50%{transform:translateY(${PX}px)}}
@@ -186,32 +187,32 @@ function render(stats) {
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(14px)}}
 ${typeCss}
 ${loveCss}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.boxer{transform:none}.bubble,.specs,.m2{opacity:1}.m1,.zwrap,.commit{opacity:0}[id^=tc] rect{width:400px}[class^=lv]{fill:${C.love}}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.captain{transform:none}.bubble,.specs,.m2{opacity:1}.m1,.zwrap,.commit{opacity:0}[id^=tc] rect{width:400px}[class^=lv]{fill:${C.love}}}
 `;
 
   // dotted grid inside the scene
   const dots = `<pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="2" height="2" fill="${C.dot}"/></pattern>`;
   const spriteHref = `data:image/png;base64,${SPRITE.toString("base64")}`;
-  const boxerInner =
-    `<g class="bob"><g transform="translate(${BOXER_X} ${BOXER_Y})">` +
+  const captainInner =
+    `<g class="bob"><g transform="translate(${CAPTAIN_X} ${CAPTAIN_Y})">` +
     `<image width="${SPRITE_W}" height="${SPRITE_H}" href="${spriteHref}" xlink:href="${spriteHref}" style="image-rendering:pixelated;image-rendering:crisp-edges" preserveAspectRatio="none"/>` +
     `<g class="specs" shape-rendering="crispEdges">${glasses()}</g>` +
     `</g></g>`;
-  const boxer = awake
-    ? `<g class="boxer">${boxerInner}</g>`
-    : `<g transform="translate(0 ${sunk})">${boxerInner}</g>`;
+  const captain = awake
+    ? `<g class="captain">${captainInner}</g>`
+    : `<g transform="translate(0 ${sunk})">${captainInner}</g>`;
 
-  const commitX = BOXER_X + SPRITE_W / 2 - 7;
+  const commitX = CAPTAIN_X + SPRITE_W / 2 - 7;
   const scene =
     `<rect x="${SCENE.x}" y="${SCENE.y}" width="${SCENE.w}" height="${SCENE.h}" fill="${C.scene}" stroke="${C.sceneEdge}" stroke-width="2"/>` +
     `<rect x="${SCENE.x}" y="${SCENE.y}" width="${SCENE.w}" height="${SCENE.h}" fill="url(#dots)"/>` +
     `<g class="drift">${pixelCloud(SCENE.x + 30, SCENE.y + 14)}${pixelCloud(SCENE.x + 340, SCENE.y + 10)}</g>` +
     `<g clip-path="url(#scene)">` +
     (awake ? `<rect class="commit" x="${commitX}" y="${SCENE.y + 30}" width="14" height="14" fill="${C.commit}"/>` : "") +
-    boxer +
+    captain +
     `</g>` +
-    `<g${awake ? ' class="zwrap"' : ""}><text class="z zz" x="${BOXER_X + SPRITE_W / 2 + 24}" y="${SCENE.y + SCENE.h - 30}">z</text></g>` +
-    (awake ? `<text class="plus plus1" x="${commitX + 22}" y="${BOXER_Y + 20}">+1</text>` : "");
+    `<g${awake ? ' class="zwrap"' : ""}><text class="z zz" x="${CAPTAIN_X + SPRITE_W / 2 + 24}" y="${SCENE.y + SCENE.h - 30}">z</text></g>` +
+    (awake ? `<text class="plus plus1" x="${commitX + 22}" y="${CAPTAIN_Y + 20}">+1</text>` : "");
 
   const bubble = awake
     ? `<g class="bubble"><path class="bfill" d="M${bx} ${by}h${bw}v${bh}h${-bw}v${-bh * 0.3}l-12 6l12 -16z" fill="${C.bubble}" stroke="${C.sceneEdge}" stroke-width="3" stroke-linejoin="miter"/>${typed}</g>`
@@ -219,7 +220,7 @@ ${loveCss}
 
   const row = (y, label, value) => `<text x="532" y="${y}" class="lbl">${label}</text>` + (value ? `<text x="644" y="${y}" class="val">${value}</text>` : "");
   const panel =
-    `<text x="28" y="38" class="lbl">TINY BOXER</text>` +
+    `<text x="28" y="38" class="lbl">TINY CAPTAIN</text>` +
     `<text x="532" y="92" class="lbl">MOOD</text>` +
     (awake
       ? `<text x="644" y="92" class="val m1">sleepy</text><text x="644" y="92" class="val m2">happy</text>`
@@ -234,7 +235,7 @@ ${loveCss}
   const label = stats
     ? `it ate ${stats.week} contributions this week and is on a ${stats.streak} day streak`
     : "it eats my commits";
-  const title = `a tiny pixel boxer pops up when a commit drops in and says hi, i'm aromal, then puts on its glasses for gtm engineer in bengaluru. ${label}`;
+  const title = `a tiny pixel captain in a bicorne pops up when a commit drops in and says hi, i'm aromal, then puts on its shades for gtm engineer in bengaluru. ${label}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">` +
     `<title>${esc(title)}</title><style>${css}</style>` +
