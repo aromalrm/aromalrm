@@ -5,6 +5,6 @@
   </picture>
 </a>
 
-**shipped lately:** [bootie](https://bootie-ruby.vercel.app/), [emergy](https://emergy.vercel.app/), [bookly](https://book-ly-smoky.vercel.app/) and [gymcat](https://gymcat.vercel.app/), plus the rest at [aromalrm.com](https://aromalrm.com)
+**shipped lately:** [evok](https://evok-web.vercel.app) and [ghosty](https://ghosty-eight.vercel.app), plus the rest at [aromalrm.com](https://aromalrm.com)
 
 **say hi** on [x](https://x.com/AromalRm7) or [linkedin](https://linkedin.com/in/aromal-ramesh)
