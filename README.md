@@ -1,7 +1,7 @@
 <a href="https://aromalrm.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aromalrm/aromalrm/main/pet/pet-dark.svg">
-    <img alt="a tiny pixel boxer that eats my commits. it pops up, says hi, i'm aromal, then puts on its glasses for gtm engineer in bengaluru" src="https://raw.githubusercontent.com/aromalrm/aromalrm/main/pet/pet-light.svg" width="830">
+    <img alt="a tiny pixel captain in a bicorne and shades that eats my commits. it rises up and says hi, i'm aromal, gtm engineer in bengaluru" src="https://raw.githubusercontent.com/aromalrm/aromalrm/main/pet/pet-light.svg" width="830">
   </picture>
 </a>
 
